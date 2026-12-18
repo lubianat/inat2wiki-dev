@@ -24,6 +24,7 @@ from commons import (
     clean_category,
     extract_observation_id,
     get_commons_url,
+    location_is_public,
     original_photo_url,
     request_observation_data,
 )
@@ -64,6 +65,9 @@ def load_campaigns(path=CAMPAIGNS_FILE):
             data = yaml.safe_load(f) or {}
     except (OSError, yaml.YAMLError):
         logger.exception("Could not read campaigns file %s", path)
+        return {}
+    if not isinstance(data, dict):
+        logger.error("Campaigns file %s must contain a mapping", path)
         return {}
     campaigns = {}
     for key, campaign in data.items():
@@ -129,6 +133,13 @@ def about():
     return render_template("about.html", title=title)
 
 
+def _upload_options(values):
+    """Only forward the options we understand (never arbitrary url_for kwargs)."""
+    return {
+        k: v for k in ("campaign", "category") if (v := (values.get(k) or "").strip())
+    }
+
+
 @app.route("/parse/", methods=["GET", "POST"])
 @app.route("/parse", methods=["GET", "POST"])
 def parse_obs_base():
@@ -139,20 +150,23 @@ def parse_obs_base():
     )
     if raw is not None:
         obs_id = extract_observation_id(raw)
+        options = _upload_options(request.values)
         if obs_id:
-            params = {
-                k: v
-                for k in ("campaign", "category")
-                if (v := (request.values.get(k) or "").strip())
-            }
-            return redirect(url_for("parse_obs", observation_id=obs_id, **params))
+            return redirect(url_for("parse_obs", observation_id=obs_id, **options))
         flash(
             _("Could not find an observation id in “%(text)s”.", text=raw.strip())
             if raw.strip()
             else _("Please enter an observation id or URL.")
         )
-    title = _("Parse observation")
-    return render_template("parse.html", title=title, campaigns=load_campaigns())
+    options = _upload_options(request.values)
+    return render_template(
+        "parse.html",
+        title=_("Parse observation"),
+        campaigns=load_campaigns(),
+        # Keep the user's choices when the form is shown again after an error.
+        campaign_id=options.get("campaign", ""),
+        custom_category=clean_category(options.get("category", "")),
+    )
 
 
 def _lookup_qid(observation_data):
@@ -173,7 +187,9 @@ def parse_obs(observation_id):
     if not obs_id:
         return not_found_error(None)
     if obs_id != observation_id:
-        return redirect(url_for("parse_obs", observation_id=obs_id, **request.args))
+        return redirect(
+            url_for("parse_obs", observation_id=obs_id, **_upload_options(request.args))
+        )
 
     try:
         observation_data = request_observation_data(obs_id)
@@ -215,6 +231,7 @@ def parse_obs(observation_id):
         campaign_id=campaign_id if campaign else "",
         custom_category=custom_category,
         extra_categories=extra_categories,
+        location_public=location_is_public(observation_data),
     )
 
 

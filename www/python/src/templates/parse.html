@@ -58,7 +58,7 @@
       <a href="https://www.inaturalist.org/observations/{{ observation_data.id }}" target="_blank" rel="noopener">{{
         observation_data.id }}</a>
     </li>
-    {% if observation_data.obscured or observation_data.geoprivacy in ['obscured', 'private'] %}
+    {% if not location_public %}
     <li class="text-muted">{{ _('The location of this observation is obscured or private, so no coordinates will be added to Commons.') }}</li>
     {% endif %}
     {% if extra_categories %}

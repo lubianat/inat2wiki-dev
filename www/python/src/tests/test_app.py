@@ -271,3 +271,40 @@ def test_gallery_link(client):
 
 def test_about(client):
     assert client.get("/about").status_code == 200
+
+
+def test_redirect_only_forwards_known_options(client):
+    """Review finding: arbitrary query keys reached url_for (500 on observation_id)."""
+    resp = client.get("/parse/%20123?observation_id=5&_external=1&campaign=x")
+    assert resp.status_code == 302
+    assert resp.headers["Location"] == "/parse/123?campaign=x"
+
+
+def test_form_error_keeps_choices(client):
+    resp = client.post(
+        "/parse",
+        data={
+            "obs_id": "nope",
+            "campaign": "wikiconcurso-inaturalist-2026",
+            "category": "Flora",
+        },
+    )
+    html = resp.data.decode("utf-8")
+    assert 'value="wikiconcurso-inaturalist-2026" selected' in html
+    assert 'value="Flora"' in html
+
+
+def test_taxon_geoprivacy_shows_notice(monkeypatch, client):
+    obs = load_fixture("obscured_observation.json")
+    obs.update(obscured=False, geoprivacy=None, taxon_geoprivacy="obscured")
+    monkeypatch.setattr(myapp, "request_observation_data", lambda oid: obs)
+    monkeypatch.setattr(myapp, "lookup_id", lambda tid, prop, default="": "")
+    html = decoded(client.get("/parse/279666022").data.decode("utf-8"))
+    assert "obscured or private" in html
+    assert "{{Location" not in html
+
+
+def test_campaigns_file_must_be_mapping(tmp_path):
+    campaigns_file = tmp_path / "campaigns.yaml"
+    campaigns_file.write_text("- a\n- b\n")
+    assert myapp.load_campaigns(str(campaigns_file)) == {}

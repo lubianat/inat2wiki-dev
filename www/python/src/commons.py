@@ -23,7 +23,9 @@ SUPPORTED_LICENSES = {
     "cc0": "Cc-zero",
 }
 
-_OBSERVATION_URL_RE = re.compile(r"/observations/(\d+)")
+# The negative lookahead rejects UUID links (/observations/1234abcd-...), whose
+# leading digits would otherwise be read as an unrelated numeric id.
+_OBSERVATION_URL_RE = re.compile(r"/observations/(\d+)(?![\w-])")
 _BARE_ID_RE = re.compile(r"^\s*#?(\d+)\s*$")
 _PHOTO_SIZE_RE = re.compile(r"/(square|thumb|small|medium|large)(\.\w+)?(?=$|\?)")
 _PUBLIC_GEOPRIVACY = (None, "", "open")
@@ -81,7 +83,9 @@ def clean_category(category):
     """Normalise user input into a bare Commons category name (or '')."""
     if not category:
         return ""
-    category = category.strip().strip("[]").strip()
+    category = category.strip().strip("[]").strip().lstrip(":")
+    # Drop a sort key ("Foo|sort") rather than merging it into the name.
+    category = category.split("|")[0]
     category = re.sub(
         r"^(category|categoria|categoría|catégorie)\s*:\s*", "", category, flags=re.I
     )
@@ -90,11 +94,35 @@ def clean_category(category):
     return category.replace("_", " ").strip()
 
 
+_WIKITEXT_ESCAPES = {
+    "|": "{{!}}",
+    "[": "&#91;",
+    "]": "&#93;",
+    "{": "&#123;",
+    "}": "&#125;",
+    "<": "&lt;",
+    ">": "&gt;",
+}
+_WIKITEXT_SPECIAL_RE = re.compile(r"[|\[\]{}<>]")
+
+
+def escape_wikitext(text):
+    """Neutralise wiki markup in free text typed by iNaturalist users.
+
+    Without this, a place name such as ``"A | B }}[[Category:Spam]]"`` would cut
+    the {{Information}} template short and add arbitrary categories.
+    """
+    if not text:
+        return ""
+    text = " ".join(str(text).split())  # no newlines inside template parameters
+    return _WIKITEXT_SPECIAL_RE.sub(lambda m: _WIKITEXT_ESCAPES[m.group(0)], text)
+
+
 def _user_name(user):
     return user.get("name") or user.get("login_exact") or user.get("login") or ""
 
 
-def _location_is_public(observation):
+def location_is_public(observation):
     """Only share coordinates when neither the user nor the taxon hide them."""
     return (
         not observation.get("obscured")
@@ -106,7 +134,7 @@ def _location_is_public(observation):
 def _coordinates(observation):
     geojson = observation.get("geojson") or {}
     coordinates = geojson.get("coordinates") or []
-    if len(coordinates) < 2 or not _location_is_public(observation):
+    if len(coordinates) < 2 or not location_is_public(observation):
         return None
     lon, lat = coordinates[0], coordinates[1]
     return lat, lon
@@ -117,10 +145,10 @@ def build_upload_wikitext(observation, photo, extra_categories=()):
     user = observation.get("user") or {}
     taxon = observation.get("taxon") or {}
     taxon_name = taxon.get("name") or ""
-    date = observation.get("observed_on") or ""
-    place_guess = observation.get("place_guess")
+    date = escape_wikitext(observation.get("observed_on"))
+    place_guess = escape_wikitext(observation.get("place_guess"))
 
-    description_parts = [taxon_name or "Unidentified organism"]
+    description_parts = [escape_wikitext(taxon_name) or "Unidentified organism"]
     if place_guess:
         description_parts.append(place_guess)
     if date:
@@ -135,8 +163,8 @@ def build_upload_wikitext(observation, photo, extra_categories=()):
     )
 
     categories = [UPLOADED_WITH_CATEGORY]
-    if taxon_name:
-        categories.append(taxon_name)
+    if clean_category(taxon_name):
+        categories.append(clean_category(taxon_name))
     for category in extra_categories:
         category = clean_category(category)
         if category and category not in categories:
@@ -148,7 +176,7 @@ def build_upload_wikitext(observation, photo, extra_categories=()):
         |description={description}
         |date={date}
         |source=https://www.inaturalist.org/photos/{photo.get("id")}
-        |author=[https://www.inaturalist.org/users/{user.get("id")} {_user_name(user)}]
+        |author=[https://www.inaturalist.org/users/{user.get("id")} {escape_wikitext(_user_name(user))}]
         |permission=
         |other versions=
         }}}}""")

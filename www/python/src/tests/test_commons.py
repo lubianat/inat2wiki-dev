@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.parse
 
 import pytest
@@ -135,7 +136,7 @@ def test_extra_categories_are_cleaned_and_deduplicated():
     text = upload_params(url)["wpUploadDescription"]
     assert text.count("[[Category:Tabebuia rosea]]") == 1
     assert "[[Category:WikiConcurso 2026]]" in text
-    assert "[[Category:Badxname]]" in text
+    assert "[[Category:Badx]]" in text  # "|name" is a sort key, dropped
 
 
 @pytest.mark.parametrize(
@@ -190,3 +191,56 @@ def test_request_observation_ok(monkeypatch):
         lambda *a, **k: FakeResponse(200, {"results": [{"id": 1}]}),
     )
     assert commons.request_observation_data("1") == {"id": 1}
+
+
+def test_uuid_links_are_not_misread():
+    """Review finding: UUID links used to resolve to their leading digits."""
+    uuid_url = (
+        "https://www.inaturalist.org/observations/12345678-1234-4abc-9def-0123456789ab"
+    )
+    assert commons.extract_observation_id(uuid_url) is None
+    assert (
+        commons.extract_observation_id("https://inaturalist.org/observations/123abc")
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        (":Category:Foo", "Foo"),
+        ("[[Category:Foo|sort key]]", "Foo"),
+        ("[[:Category:Foo_bar]]", "Foo bar"),
+    ],
+)
+def test_clean_category_pasted_forms(raw, expected):
+    assert commons.clean_category(raw) == expected
+
+
+def test_user_supplied_text_cannot_break_wikitext():
+    """Review finding: place names / user names were pasted unescaped."""
+    observation = {
+        **open_observation(),
+        "place_guess": "A | B }}[[Category:Spam]]\n{{Delete}}",
+        "user": {"id": 2, "name": "Ann | x]]"},
+    }
+    photo = {"id": 9, "license_code": "cc-by", "url": "https://x/photos/9/square.jpg"}
+    text = upload_params(commons.get_commons_url(observation, photo))[
+        "wpUploadDescription"
+    ]
+    assert "[[Category:Spam]]" not in text
+    assert "{{Delete}}" not in text
+    assert (
+        "A {{!}} B &#125;&#125;&#91;&#91;Category:Spam&#93;&#93; &#123;&#123;Delete&#125;&#125;"
+        in text
+    )
+    assert "|author=[https://www.inaturalist.org/users/2 Ann {{!}} x&#93;&#93;]" in text
+    # No categories other than the expected ones, and every line of the
+    # {{Information}} template is still one of its own parameters.
+    assert re.findall(r"\[\[Category:[^\]]*\]\]", text) == [
+        "[[Category:Media uploaded with inat2wiki]]",
+        "[[Category:Tabebuia rosea]]",
+    ]
+    information = text[: text.index("\n}}")].splitlines()
+    assert information[0] == "{{Information"
+    assert all(line.startswith("|") for line in information[1:])
