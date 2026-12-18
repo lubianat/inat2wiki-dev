@@ -1,5 +1,33 @@
 <script>
   import { onMount, onDestroy, tick } from "svelte";
+  import campaigns from "virtual:campaigns";
+  import {
+    ObservationNotFound,
+    UPLOADED_CATEGORY_URL,
+    UPLOADED_GALLERY_URL,
+    cleanCategory,
+    extractObservationId,
+    getCommonsUrl,
+    locationIsPublic,
+    originalPhotoUrl,
+    requestObservationData
+  } from "./lib/commons.js";
+
+  // The app may be served from a sub-path (e.g. GitHub Pages: /inat2wiki-dev/).
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  /** Turn an app path ("/parse") into a URL path under the deploy base. */
+  function link(path) {
+    return `${BASE}${path}`;
+  }
+
+  /** The app path of a URL path, without the deploy base. */
+  function appPath(pathname) {
+    if (BASE && (pathname === BASE || pathname.startsWith(`${BASE}/`))) {
+      return pathname.slice(BASE.length) || "/";
+    }
+    return pathname;
+  }
 
   const supportedLanguages = ["en", "es", "pt"];
 
@@ -106,7 +134,46 @@
       "Something wrong happened! Maybe the project with id '{id}' does not exist?":
         "¡Algo salió mal! ¿Quizás el proyecto con id '{id}' no existe?",
       "Failed to generate stub.": "No se pudo generar el esbozo.",
-      Upload: "Subir"
+      Upload: "Subir",
+      "Add to a campaign or category (optional)": "Añadir a una campaña o categoría (opcional)",
+      "An unexpected error has occurred.": "Ocurrió un error inesperado.",
+      "Browse all images uploaded with iNat2Wiki": "Mira todas las imágenes subidas con iNat2Wiki",
+      "Campaign": "Campaña",
+      "Commons category": "categoría en Commons",
+      "Coordinates are only added when the observation location is public on iNaturalist.": "Las coordenadas solo se añaden cuando la ubicación de la observación es pública en iNaturalist.",
+      "Could not find an observation id in “{text}”.": "No se encontró un ID de observación en “{text}”.",
+      "Could not reach iNaturalist. Please try again in a moment.": "No se pudo acceder a iNaturalist. Inténtalo de nuevo en un momento.",
+      "Curious about what others have shared?": "¿Quieres ver lo que otras personas ya compartieron?",
+      "Documentation:": "Documentación:",
+      "Enter the observation id or link": "Ingresa el ID o el enlace de la observación",
+      "Extra Commons category": "Categoría extra en Commons",
+      "Extra categories": "Categorías extra",
+      "If this keeps happening, please": "Si esto sigue ocurriendo,",
+      "Loading...": "Cargando...",
+      "None": "Ninguna",
+      "Not found (404)": "No encontrado (404)",
+      "Observation id or link": "ID o enlace de la observación",
+      "Observation {id} was not found on iNaturalist.": "La observación {id} no se encontró en iNaturalist.",
+      "Paste an observation id or link on the": "Pega el ID o el enlace de una observación en la página",
+      "Photo": "Foto",
+      "Please enter an observation id or URL.": "Ingresa el ID o el enlace de una observación.",
+      "See all images uploaded with iNat2Wiki": "Ver todas las imágenes subidas con iNat2Wiki",
+      "Something went wrong": "Algo salió mal",
+      "The location of this observation is obscured or private, so no coordinates will be added to Commons.": "La ubicación de esta observación está oculta o es privada, así que no se añadirán coordenadas a Commons.",
+      "This observation has no photos.": "Esta observación no tiene fotos.",
+      "Try another observation": "Probar otra observación",
+      "Update upload links": "Actualizar enlaces de carga",
+      "Uploaded images": "Imágenes subidas",
+      "all rights reserved": "todos los derechos reservados",
+      "e.g. 144917694 or https://www.inaturalist.org/observations/144917694": "p. ej.: 144917694 o https://www.inaturalist.org/observations/144917694",
+      "e.g. Flora of São Paulo": "p. ej.: Flora of São Paulo",
+      "iNat2Wiki helps you bring freely licensed iNaturalist photos to Wikimedia Commons.": "iNat2Wiki te ayuda a llevar fotos de iNaturalist con licencias libres a Wikimedia Commons.",
+      "including the observation you tried.": "incluyendo la observación que intentaste.",
+      "not found": "no encontrada",
+      "or the": "o la",
+      "page, and the tool prepares a prefilled Commons upload form for every photo with a CC0, CC BY or CC BY-SA license.": "y la herramienta prepara un formulario de carga a Commons ya completado para cada foto con licencia CC0, CC BY o CC BY-SA.",
+      "report it on GitHub": "repórtalo en GitHub",
+      "unidentified": "no identificado"
     },
     pt: {
       "A tool to connect iNaturalist and Wikimedia projects.":
@@ -212,11 +279,50 @@
       "Something wrong happened! Maybe the project with id '{id}' does not exist?":
         "Algo deu errado! Talvez o projeto com id '{id}' não exista?",
       "Failed to generate stub.": "Falha ao gerar o esboço.",
-      Upload: "Enviar"
+      Upload: "Enviar",
+      "Add to a campaign or category (optional)": "Adicionar a uma campanha ou categoria (opcional)",
+      "An unexpected error has occurred.": "Ocorreu um erro inesperado.",
+      "Browse all images uploaded with iNat2Wiki": "Veja todas as imagens enviadas com o iNat2Wiki",
+      "Campaign": "Campanha",
+      "Commons category": "categoria no Commons",
+      "Coordinates are only added when the observation location is public on iNaturalist.": "As coordenadas só são adicionadas quando a localização da observação é pública no iNaturalist.",
+      "Could not find an observation id in “{text}”.": "Não foi possível encontrar um ID de observação em “{text}”.",
+      "Could not reach iNaturalist. Please try again in a moment.": "Não foi possível acessar o iNaturalist. Tente novamente em instantes.",
+      "Curious about what others have shared?": "Quer ver o que outras pessoas já compartilharam?",
+      "Documentation:": "Documentação:",
+      "Enter the observation id or link": "Digite o ID ou o link da observação",
+      "Extra Commons category": "Categoria extra no Commons",
+      "Extra categories": "Categorias extras",
+      "Home": "Início",
+      "If this keeps happening, please": "Se isso continuar acontecendo,",
+      "Loading...": "Carregando...",
+      "None": "Nenhuma",
+      "Not found (404)": "Não encontrado (404)",
+      "Observation id or link": "ID ou link da observação",
+      "Observation {id} was not found on iNaturalist.": "A observação {id} não foi encontrada no iNaturalist.",
+      "Paste an observation id or link on the": "Cole o ID ou o link de uma observação na página",
+      "Photo": "Foto",
+      "Please enter an observation id or URL.": "Digite o ID ou o link de uma observação.",
+      "See all images uploaded with iNat2Wiki": "Ver todas as imagens enviadas com o iNat2Wiki",
+      "Something went wrong": "Algo deu errado",
+      "The location of this observation is obscured or private, so no coordinates will be added to Commons.": "A localização desta observação está obscurecida ou privada, então nenhuma coordenada será adicionada ao Commons.",
+      "This observation has no photos.": "Esta observação não tem fotos.",
+      "Try another observation": "Tentar outra observação",
+      "Update upload links": "Atualizar links de envio",
+      "Uploaded images": "Imagens enviadas",
+      "all rights reserved": "todos os direitos reservados",
+      "e.g. 144917694 or https://www.inaturalist.org/observations/144917694": "ex.: 144917694 ou https://www.inaturalist.org/observations/144917694",
+      "e.g. Flora of São Paulo": "ex.: Flora of São Paulo",
+      "iNat2Wiki helps you bring freely licensed iNaturalist photos to Wikimedia Commons.": "O iNat2Wiki ajuda você a levar fotos do iNaturalist com licenças livres para o Wikimedia Commons.",
+      "including the observation you tried.": "incluindo a observação que você tentou.",
+      "not found": "não encontrada",
+      "or the": "ou a",
+      "page, and the tool prepares a prefilled Commons upload form for every photo with a CC0, CC BY or CC BY-SA license.": "e a ferramenta prepara um formulário de envio ao Commons já preenchido para cada foto com licença CC0, CC BY ou CC BY-SA.",
+      "report it on GitHub": "relate no GitHub",
+      "unidentified": "não identificado"
     }
   };
 
-  const supportedLicenses = new Set(["cc-by", "cc-by-sa", "cc0"]);
 
   const legacyRoutes = new Set(["userlist", "projectlist", "wikistub", "about"]);
 
@@ -442,11 +548,17 @@
   let navOpen = false;
   let showPrivacy = false;
   let route = { name: "index", observationId: null, query: {} };
-  let previousPath = `${window.location.pathname}${window.location.search}` || "/";
+  let previousPath = `${appPath(window.location.pathname)}${window.location.search}` || "/";
   let observationId = "";
   let observationData = null;
   let qid = "";
   let errorPage = "";
+  let errorMessage = "";
+  let parseFlash = "";
+  let campaignId = "";
+  let customCategory = "";
+  let extraCategories = [];
+  let locationPublic = true;
   let legacyFlash = "";
 
   let userForm = {
@@ -486,23 +598,23 @@
 
   const sparqlCache = new Map();
 
-  function t(key) {
+  // Reactive declarations (not plain functions) so that every {t("...")} in the
+  // template re-renders when the language changes.
+  $: t = (key) => {
     const value = translations[locale]?.[key];
     if (value && value.length > 0) {
       return value;
     }
     return key;
-  }
+  };
 
-  function tParam(key, params = {}) {
-    const value = t(key);
-    return value.replace(/\{(\w+)\}/g, (match, token) => {
+  $: tParam = (key, params = {}) =>
+    t(key).replace(/\{(\w+)\}/g, (match, token) => {
       if (params[token] === undefined || params[token] === null) {
         return match;
       }
       return String(params[token]);
     });
-  }
 
   function pickBrowserLocale() {
     const languages = navigator.languages || [navigator.language || "en"];
@@ -541,7 +653,7 @@
   }
 
   function parseRoute(url) {
-    const pathname = url.pathname;
+    const pathname = appPath(url.pathname);
     const query = Object.fromEntries(url.searchParams.entries());
 
     if (pathname === "/" || pathname === "") {
@@ -620,8 +732,8 @@
         previousPath && !previousPath.startsWith("/set-lang/")
           ? previousPath
           : "/";
-      window.history.replaceState({}, "", target);
-      route = parseRoute(new URL(window.location.origin + target));
+      window.history.replaceState({}, "", link(target));
+      route = parseRoute(new URL(window.location.origin + link(target)));
     } else {
       route = nextRoute;
     }
@@ -629,10 +741,26 @@
     navOpen = false;
     showPrivacy = false;
     errorPage = "";
+    errorMessage = "";
     legacyFlash = "";
     listError = "";
 
+    if (route.name === "parse") {
+      // Keep the campaign/category choices in the URL, as the Flask app does.
+      campaignId = campaigns[route.query.campaign] ? route.query.campaign : "";
+      customCategory = cleanCategory(route.query.category || "");
+    }
     if (route.name === "parse" && route.observationId) {
+      const cleanedId = extractObservationId(route.observationId);
+      if (!cleanedId) {
+        route = { name: "notfound", query: route.query };
+      } else if (cleanedId !== route.observationId) {
+        window.history.replaceState({}, "", link(parseUrl(cleanedId)));
+        route = { ...route, observationId: cleanedId };
+      }
+    }
+    if (route.name === "parse" && route.observationId) {
+      parseFlash = "";
       loadObservation(route.observationId);
     } else {
       observationData = null;
@@ -678,33 +806,44 @@
   }
 
   function navigate(path) {
-    if (window.location.pathname === path) {
+    if (`${appPath(window.location.pathname)}${window.location.search}` === path) {
       return;
     }
-    previousPath = `${window.location.pathname}${window.location.search}`;
-    window.history.pushState({}, "", path);
+    previousPath = `${appPath(window.location.pathname)}${window.location.search}`;
+    window.history.pushState({}, "", link(path));
     handleNavigation();
   }
 
-  function normalizeObservationId(value) {
-    if (!value) {
-      return "";
+  /** Only forward the options we understand, like _upload_options() in app.py. */
+  function parseUrl(id, campaign = campaignId, category = customCategory) {
+    const params = new URLSearchParams();
+    if (campaign && campaign.trim()) {
+      params.set("campaign", campaign.trim());
     }
-    if (value.includes("www.inaturalist.org/observations/")) {
-      return value.split("/observations/").pop();
+    if (category && category.trim()) {
+      params.set("category", category.trim());
     }
-    if (value.includes("inaturalist.org/observations/")) {
-      return value.split("/observations/").pop();
-    }
-    return value.trim();
+    const query = params.toString();
+    return `/parse/${id}${query ? `?${query}` : ""}`;
   }
 
   function submitObservation() {
-    const cleaned = normalizeObservationId(observationId);
+    const raw = observationId || "";
+    const cleaned = extractObservationId(raw);
     if (!cleaned) {
+      parseFlash = raw.trim()
+        ? tParam("Could not find an observation id in “{text}”.", { text: raw.trim() })
+        : t("Please enter an observation id or URL.");
       return;
     }
-    navigate(`/parse/${cleaned}`);
+    parseFlash = "";
+    navigate(parseUrl(cleaned));
+  }
+
+  function updateUploadLinks() {
+    if (observationData) {
+      navigate(parseUrl(observationData.id));
+    }
   }
 
   function isLegacyRoute(name) {
@@ -859,79 +998,43 @@
     return item ? item.split("/").pop() : "";
   }
 
-  function buildUploadUrl(observation, photo, inatId) {
-    const licenseMap = {
-      "cc-by": "cc-by-4.0",
-      "cc-by-sa": "cc-by-sa-4.0",
-      cc0: "Cc-zero"
-    };
-
-    const license = licenseMap[photo.license_code];
-    if (!license) {
-      return "";
-    }
-
-    const photoUrl = (photo.url || "").replace("square", "original");
-    const user = observation?.user || {};
-    const userName = user?.name && user.name !== "" ? user.name : user.login_exact;
-    const taxonName = observation?.taxon?.name || "";
-    const title = `${taxonName} - ${userName} - ${photo.id}.jpeg`;
-
-    let locationTemplate = "";
-    if (observation?.geojson && observation?.taxon_geoprivacy === "open") {
-      const lat = observation.geojson.coordinates[1];
-      const lon = observation.geojson.coordinates[0];
-      locationTemplate = `\n        {{Location|${lat}|${lon}|source:iNaturalist}}`;
-    }
-
-    const placeGuess = observation?.place_guess;
-    const date = observation?.observed_on || "";
-    const description = placeGuess
-      ? `${taxonName}, ${placeGuess}, ${date} (iNaturalist).`
-      : `${taxonName}, ${date} (iNaturalist).`;
-
-    const summary = `{{Information\n        |description= ${description}\n        |date=${date}\n        |source=https://www.inaturalist.org/photos/${photo.id}\n        |author=[https://www.inaturalist.org/users/${user.id} ${userName}]\n        |permission=\n        |other versions=\n        }}${locationTemplate}\n\n        {{iNaturalist|${inatId}}}\n\n        {{INaturalistreview}}\n        [[Category:Media uploaded with inat2wiki]]\n        [[Category:${taxonName}]]`;
-
-    const uploadPage = "https://commons.wikimedia.org/wiki/Special:Upload";
-    const summaryForUrl = encodeURIComponent(summary);
-    const titleForUrl = encodeURIComponent(title);
-
-    return `${uploadPage}?wpUploadDescription=${summaryForUrl}&wpLicense=${license}&wpDestFile=${titleForUrl}&wpSourceType=url&wpUploadFileURL=${photoUrl}`;
-  }
-
   async function loadObservation(inatId) {
     observationData = null;
     qid = "";
     errorPage = "";
+    errorMessage = "";
 
+    let observation;
     try {
-      const response = await fetch(
-        `https://api.inaturalist.org/v1/observations/${inatId}`
-      );
-      if (!response.ok) {
-        throw new Error("request failed");
-      }
-      const data = await response.json();
-      const observation = data?.results?.[0];
-      if (!observation) {
-        throw new Error("not found");
-      }
-
-      qid = await lookupQid(observation?.taxon?.min_species_taxon_id);
-
-      const photos = (observation.photos || []).map((photo) => {
-        const originalUrl = (photo.url || "").replace("square", "original");
-        const uploadUrl = buildUploadUrl(observation, photo, inatId);
-        return {
-          ...photo,
-          url: originalUrl,
-          upload_url: uploadUrl
-        };
-      });
-
-      observationData = { ...observation, photos };
+      observation = await requestObservationData(inatId);
     } catch (err) {
-      errorPage = "500";
+      if (err instanceof ObservationNotFound) {
+        errorPage = "404";
+        errorMessage = tParam("Observation {id} was not found on iNaturalist.", { id: inatId });
+      } else {
+        errorPage = "500";
+        errorMessage = t("Could not reach iNaturalist. Please try again in a moment.");
+      }
+      return;
+    }
+
+    const campaign = campaigns[campaignId];
+    extraCategories = [campaign?.category, customCategory].filter(Boolean);
+    locationPublic = locationIsPublic(observation);
+
+    const photos = (observation.photos || []).map((photo) => ({
+      ...photo,
+      url: originalPhotoUrl(photo.url),
+      upload_url: getCommonsUrl(observation, photo, extraCategories)
+    }));
+    observationData = { ...observation, photos };
+
+    // Wikidata being down should not break the page.
+    try {
+      const taxon = observation.taxon || {};
+      qid = await lookupQid(taxon.min_species_taxon_id || taxon.id);
+    } catch (err) {
+      qid = "";
     }
   }
 
@@ -1829,8 +1932,8 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
 
 <div class="d-flex flex-column min-vh-100" style="background-color: var(--lightest-green);">
   <nav class="navbar navbar-expand-md navbar-light bg-light border">
-    <a class="navbar-brand" href="/" on:click|preventDefault={(event) => handleLink(event, "/")}
-      ><img src="/logo.png" width="55" alt={t("iNat2Wiki Logo")} /> iNat2Wiki</a
+    <a class="navbar-brand" href={link("/")} on:click|preventDefault={(event) => handleLink(event, "/")}
+      ><img src={link("/logo.png")} width="55" alt={t("iNat2Wiki Logo")} /> iNat2Wiki</a
     >
     <button
       class="navbar-toggler"
@@ -1845,9 +1948,14 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
     <div class="collapse navbar-collapse" class:show={navOpen} id="navbar">
       <ul class="navbar-nav mr-auto mt-2">
         <li class="nav-item">
+          <a class="nav-link" href={link("/")} on:click|preventDefault={(event) => handleLink(event, "/")}
+            >{t("Home")}</a
+          >
+        </li>
+        <li class="nav-item">
           <a
             class="nav-link"
-            href="/userlist"
+            href={link("/userlist")}
             on:click|preventDefault={(event) => handleLink(event, "/userlist")}
             >{t("User list")}</a
           >
@@ -1855,7 +1963,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
         <li class="nav-item">
           <a
             class="nav-link"
-            href="/projectlist"
+            href={link("/projectlist")}
             on:click|preventDefault={(event) => handleLink(event, "/projectlist")}
             >{t("Project list")}</a
           >
@@ -1863,7 +1971,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
         <li class="nav-item">
           <a
             class="nav-link"
-            href="/parse"
+            href={link("/parse")}
             on:click|preventDefault={(event) => handleLink(event, "/parse")}
             >{t("Parse observation")}</a
           >
@@ -1871,15 +1979,20 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
         <li class="nav-item">
           <a
             class="nav-link"
-            href="/wikistub/pt"
+            href={link("/wikistub/pt")}
             on:click|preventDefault={(event) => handleLink(event, "/wikistub/pt")}
             >{t("Portuguese Wikipedia Stub")}</a
           >
         </li>
         <li class="nav-item">
+          <a class="nav-link" href={UPLOADED_GALLERY_URL} target="_blank" rel="noopener"
+            >{t("Uploaded images")}</a
+          >
+        </li>
+        <li class="nav-item">
           <a
             class="nav-link"
-            href="/about"
+            href={link("/about")}
             on:click|preventDefault={(event) => handleLink(event, "/about")}
             >{t("About")}</a
           >
@@ -1928,18 +2041,25 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
     <div class="row justify-content-center">
       <div class="col-12 col-md-10 col-lg-8">
         {#if errorPage === "500"}
-          <h1>{t("An unexpected error (500) has occurred")}</h1>
+          <h1>{t("Something went wrong")}</h1>
+          <p>{errorMessage || t("An unexpected error has occurred.")}</p>
           <p>
-            <a href="/" on:click|preventDefault={(event) => handleLink(event, "/")}
-              >{t("Back")}</a
-            >
+            {t("If this keeps happening, please")}
+            <a href="https://github.com/lubianat/inat2wiki-dev/issues">{t("report it on GitHub")}</a>,
+            {t("including the observation you tried.")}
           </p>
-        {:else if route.name === "notfound"}
-          <h1>{t("File Not Found (404)")}</h1>
           <p>
-            <a href="/" on:click|preventDefault={(event) => handleLink(event, "/")}
-              >{t("Back")}</a
+            <a href={link("/")} on:click|preventDefault={(event) => handleLink(event, "/")}>{t("Home")}</a>
+          </p>
+        {:else if errorPage === "404" || route.name === "notfound"}
+          <h1>{t("Not found (404)")}</h1>
+          {#if errorMessage}<p>{errorMessage}</p>{/if}
+          <p>
+            <a href={link("/parse")} on:click|preventDefault={(event) => handleLink(event, "/parse")}
+              >{t("Try another observation")}</a
             >
+            ·
+            <a href={link("/")} on:click|preventDefault={(event) => handleLink(event, "/")}>{t("Home")}</a>
           </p>
         {:else if route.name === "index"}
           <div class="container">
@@ -1949,79 +2069,180 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                 "This is a slow rewrite of the original tool, with a single goal of adding pictures of particular observations to commons via"
               )}
               "
-              <a href="/parse" on:click|preventDefault={(event) => handleLink(event, "/parse")}
+              <a href={link("/parse")} on:click|preventDefault={(event) => handleLink(event, "/parse")}
                 >{t("Parse observation")}</a
               >"
             </p>
+            <p>
+              {t("Curious about what others have shared?")}
+              <a href={UPLOADED_GALLERY_URL} target="_blank" rel="noopener"
+                >{t("Browse all images uploaded with iNat2Wiki")}</a
+              >
+              ({t("or the")}
+              <a href={UPLOADED_CATEGORY_URL} target="_blank" rel="noopener">{t("Commons category")}</a>).
+            </p>
           </div>
         {:else if route.name === "parse"}
-          {#if !observationData}
-            <h4>{t("Enter the observation id")}: </h4>
-            <form on:submit|preventDefault={submitObservation}>
-              <input name="obs_id" bind:value={observationId} />
-              <input type="submit" value={t("Submit")} />
+          {#if !route.observationId}
+            {#if parseFlash}
+              <div class="alert alert-primary border text-center" role="alert">{parseFlash}</div>
+            {/if}
+            <h4>{t("Enter the observation id or link")}:</h4>
+            <form on:submit|preventDefault={submitObservation} novalidate>
+              <div class="input-group">
+                <!-- svelte-ignore a11y-autofocus -->
+                <input
+                  name="obs_id"
+                  class="form-control"
+                  required
+                  autofocus
+                  bind:value={observationId}
+                  placeholder={t("e.g. 144917694 or https://www.inaturalist.org/observations/144917694")}
+                  aria-label={t("Observation id or link")}
+                />
+                <div class="input-group-append">
+                  <input type="submit" class="btn btn-primary" value={t("Submit")} />
+                </div>
+              </div>
+              <details class="mt-2" open={Boolean(campaignId || customCategory)}>
+                <summary>{t("Add to a campaign or category (optional)")}</summary>
+                <div class="form-row mt-2">
+                  {#if Object.keys(campaigns).length}
+                    <div class="col-md-6 mb-2">
+                      <label for="campaign" class="small mb-0">{t("Campaign")}</label>
+                      <select id="campaign" name="campaign" class="form-control form-control-sm" bind:value={campaignId}>
+                        <option value="">{t("None")}</option>
+                        {#each Object.entries(campaigns) as [key, campaign]}
+                          <option value={key}>{campaign.name}</option>
+                        {/each}
+                      </select>
+                    </div>
+                  {/if}
+                  <div class="col-md-6 mb-2">
+                    <label for="category" class="small mb-0">{t("Extra Commons category")}</label>
+                    <input
+                      id="category"
+                      name="category"
+                      class="form-control form-control-sm"
+                      bind:value={customCategory}
+                      placeholder={t("e.g. Flora of São Paulo")}
+                    />
+                  </div>
+                </div>
+              </details>
             </form>
-            <a
-              href="/parse/144917694"
-              on:click|preventDefault={(event) => handleLink(event, "/parse/144917694")}
-              >{t("See an example")}</a
-            >
+            <p class="mt-2">
+              <a
+                href={link("/parse/144917694")}
+                on:click|preventDefault={(event) => handleLink(event, "/parse/144917694")}
+                >{t("See an example")}</a
+              >
+            </p>
+          {:else if !observationData}
+            <p class="text-muted">{t("Loading...")}</p>
           {/if}
 
           {#if observationData}
             <div class="col-md container">
               <h3>
-                {t("Observation")} {observationData.id} ({observationData.taxon?.name})
+                {t("Observation")} {observationData.id}
+                ({observationData.taxon?.name || t("unidentified")})
               </h3>
               <ul>
                 <li>
-                  {t("Wikidata page")}: <a
-                    href={`https://www.wikidata.org/entity/${qid}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    >{qid}</a
-                  >
+                  {t("Wikidata page")}:
+                  {#if qid}
+                    <a href={`https://www.wikidata.org/entity/${qid}`} target="_blank" rel="noopener">{qid}</a>
+                  {:else}
+                    {t("not found")}
+                  {/if}
                 </li>
                 <li>
-                  {t("Observation on iNaturalist")}: <a
-                    href={`https://inaturalist.org/observations/${observationData.id}`}
+                  {t("Observation on iNaturalist")}:
+                  <a
+                    href={`https://www.inaturalist.org/observations/${observationData.id}`}
                     target="_blank"
-                    rel="noreferrer"
-                    >{observationData.id}</a
+                    rel="noopener">{observationData.id}</a
                   >
                 </li>
+                {#if !locationPublic}
+                  <li class="text-muted">
+                    {t("The location of this observation is obscured or private, so no coordinates will be added to Commons.")}
+                  </li>
+                {/if}
+                {#if extraCategories.length}
+                  <li>
+                    {t("Extra categories")}:
+                    {#each extraCategories as category, i}<code>{category}</code>{#if i < extraCategories.length - 1}, {/if}{/each}
+                  </li>
+                {/if}
               </ul>
 
-              <table class="table table-striped">
-                <thead>
-                  <tr>
-                    <th>{t("Image")}</th>
-                    <th>{t("License")}</th>
-                    <th>{t("Link to Commons")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each observationData.photos as photo}
+              <form class="mb-3" on:submit|preventDefault={updateUploadLinks}>
+                <details class="mt-2" open={Boolean(campaignId || customCategory)}>
+                  <summary>{t("Add to a campaign or category (optional)")}</summary>
+                  <div class="form-row mt-2">
+                    {#if Object.keys(campaigns).length}
+                      <div class="col-md-6 mb-2">
+                        <label for="campaign-update" class="small mb-0">{t("Campaign")}</label>
+                        <select
+                          id="campaign-update"
+                          name="campaign"
+                          class="form-control form-control-sm"
+                          bind:value={campaignId}
+                        >
+                          <option value="">{t("None")}</option>
+                          {#each Object.entries(campaigns) as [key, campaign]}
+                            <option value={key}>{campaign.name}</option>
+                          {/each}
+                        </select>
+                      </div>
+                    {/if}
+                    <div class="col-md-6 mb-2">
+                      <label for="category-update" class="small mb-0">{t("Extra Commons category")}</label>
+                      <input
+                        id="category-update"
+                        name="category"
+                        class="form-control form-control-sm"
+                        bind:value={customCategory}
+                        placeholder={t("e.g. Flora of São Paulo")}
+                      />
+                    </div>
+                  </div>
+                </details>
+                <button type="submit" class="btn btn-sm btn-outline-secondary mt-1">{t("Update upload links")}</button>
+              </form>
+
+              {#if !observationData.photos.length}
+                <p>{t("This observation has no photos.")}</p>
+              {:else}
+                <table class="table table-striped">
+                  <thead>
                     <tr>
-                      <td><img src={photo.url} width="300" alt={t("Observation")} /></td>
-                      <td>{t("License")}: {photo.license_code}</td>
-                      <td>
-                        {#if supportedLicenses.has(photo.license_code)}
-                          <a
-                            href={photo.upload_url}
-                            target="blank"
-                            class="btn btn-outline-primary"
-                            role="button"
-                            >{t("Upload to Commons")}</a
-                          >
-                        {:else}
-                          <p>{t("License not supported")}</p>
-                        {/if}
-                      </td>
+                      <th>{t("Image")}</th>
+                      <th>{t("License")}</th>
+                      <th>{t("Link to Commons")}</th>
                     </tr>
-                  {/each}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {#each observationData.photos as photo}
+                      <tr>
+                        <td><img src={photo.url} width="300" loading="lazy" alt={`${t("Photo")} ${photo.id}`} /></td>
+                        <td>{t("License")}: {photo.license_code || t("all rights reserved")}</td>
+                        <td>
+                          {#if photo.upload_url}
+                            <a href={photo.upload_url} target="_blank" rel="noopener" class="btn btn-outline-primary" role="button"
+                              >{t("Upload to Commons")}</a
+                            >
+                          {:else}
+                            <p>{t("License not supported")}</p>
+                          {/if}
+                        </td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              {/if}
             </div>
           {/if}
         {:else if route.name === "userlist"}
@@ -2052,7 +2273,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
               </div>
               <button type="submit" class="btn btn-primary">{t("Go")}</button>
             </form>
-            <a href="/userlist/ramarese" on:click|preventDefault={(event) => handleLink(event, "/userlist/ramarese")}
+            <a href={link("/userlist/ramarese")} on:click|preventDefault={(event) => handleLink(event, "/userlist/ramarese")}
               >{t("See an example")}</a
             >
           {/if}
@@ -2067,7 +2288,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                 <h3>{tParam("Taxa seen by {name}", { name: userName })}</h3>
                 <button class="btn btn-outline-primary pager float-right">
                   <a
-                    href={buildNextUrl("userlist", userName, userSearchConfig)}
+                    href={link(buildNextUrl("userlist", userName, userSearchConfig))}
                     on:click|preventDefault={(event) =>
                       handleLink(event, buildNextUrl("userlist", userName, userSearchConfig))}
                     >{tParam("Next {limit}", { limit: userSearchConfig.limit })}</a
@@ -2109,7 +2330,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                               >iNat</a
                             >,
                             <a
-                              href={`/parse/${obs.id}`}
+                              href={link(`/parse/${obs.id}`)}
                               target="_blank"
                               rel="noreferrer"
                               >{t("Upload")}</a
@@ -2136,7 +2357,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                               {#if wikiPage === "pt"}
                                 {wikiPage} (
                                 <a
-                                  href={`/wikistub/pt/${taxonInfo.wikidata_id}`}
+                                  href={link(`/wikistub/pt/${taxonInfo.wikidata_id}`)}
                                   target="_blank"
                                   rel="noreferrer"
                                   >{t("create stub")}</a
@@ -2184,7 +2405,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
               <button type="submit" class="btn btn-primary">{t("Go")}</button>
             </form>
             <a
-              href="/projectlist/wikiproject-biodiversity"
+              href={link("/projectlist/wikiproject-biodiversity")}
               on:click|preventDefault={(event) =>
                 handleLink(event, "/projectlist/wikiproject-biodiversity")}
               >{t("See an example")}</a
@@ -2205,7 +2426,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                 </h3>
                 <button class="btn btn-outline-primary pager float-right">
                   <a
-                    href={buildNextUrl("projectlist", projectName, projectSearchConfig)}
+                    href={link(buildNextUrl("projectlist", projectName, projectSearchConfig))}
                     on:click|preventDefault={(event) =>
                       handleLink(event, buildNextUrl("projectlist", projectName, projectSearchConfig))}
                     >{tParam("Next {limit}", { limit: projectSearchConfig.limit })}</a
@@ -2247,7 +2468,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                               >iNat</a
                             >,
                             <a
-                              href={`/parse/${obs.id}`}
+                              href={link(`/parse/${obs.id}`)}
                               target="_blank"
                               rel="noreferrer"
                               >{t("Upload")}</a
@@ -2274,7 +2495,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
                               {#if wikiPage === "pt"}
                                 {wikiPage} (
                                 <a
-                                  href={`/wikistub/pt/${taxonInfo.wikidata_id}`}
+                                  href={link(`/wikistub/pt/${taxonInfo.wikidata_id}`)}
                                   target="_blank"
                                   rel="noreferrer"
                                   >{t("create stub")}</a
@@ -2312,7 +2533,7 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
             {/if}
 
             <a
-              href={`/wikistub/${wikiStubLang}/Q50713950`}
+              href={link(`/wikistub/${wikiStubLang}/Q50713950`)}
               on:click|preventDefault={(event) =>
                 handleLink(event, `/wikistub/${wikiStubLang}/Q50713950`)}
               >{t("See an example")}</a
@@ -2422,6 +2643,26 @@ ${settings.category_prefix}${genus}]]${yearCategory}`;
         {:else if route.name === "about"}
           <div class="container">
             <h3>{t("About")}</h3>
+            <p>{t("iNat2Wiki helps you bring freely licensed iNaturalist photos to Wikimedia Commons.")}</p>
+            <p>
+              {t("Paste an observation id or link on the")}
+              <a href={link("/parse")} on:click|preventDefault={(event) => handleLink(event, "/parse")}
+                >{t("Parse observation")}</a
+              >
+              {t("page, and the tool prepares a prefilled Commons upload form for every photo with a CC0, CC BY or CC BY-SA license.")}
+            </p>
+            <p>{t("Coordinates are only added when the observation location is public on iNaturalist.")}</p>
+            <p>
+              {t("Documentation:")}
+              <a href="https://commons.wikimedia.org/wiki/Commons:INat2Wiki" target="_blank" rel="noopener"
+                >Commons:INat2Wiki</a
+              >
+            </p>
+            <p>
+              <a href={UPLOADED_GALLERY_URL} target="_blank" rel="noopener"
+                >{t("See all images uploaded with iNat2Wiki")}</a
+              >
+            </p>
             <p>
               {t("iNat2Wiki is a Flask App developed by Tiago Lubiana")}
               (<a href="https://github.com/lubianat" target="_blank" rel="noreferrer">@lubianat</a>)

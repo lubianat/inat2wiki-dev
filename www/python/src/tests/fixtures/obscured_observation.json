@@ -1,0 +1,15 @@
+{
+  "id": 279666022,
+  "obscured": true,
+  "geoprivacy": "obscured",
+  "taxon_geoprivacy": null,
+  "geojson": {"type": "Point", "coordinates": [174.7, -41.3]},
+  "place_guess": "Wellington, NZ",
+  "observed_on": null,
+  "taxon": {"id": 12345, "min_species_taxon_id": 12345, "name": "Hebe speciosa"},
+  "user": {"id": 5678, "login": "someuser", "login_exact": "SomeUser", "name": null},
+  "photos": [
+    {"id": 1111, "license_code": "cc-by", "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/square.jpg"},
+    {"id": 2222, "license_code": "cc-by-nc", "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2222/square.png"}
+  ]
+}

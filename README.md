@@ -50,11 +50,21 @@ The core logic is managed at the Python module [inat2wiki](https://github.com/lu
    ```bash
    pytest
    ```
+   Tests also run on GitHub Actions for every pull request.
 
    To check coverage:
    ```bash
    pytest --cov=app --cov-report=term-missing
    ```
+
+---
+
+### 🏆 Campaigns
+
+The "Parse observation" page can add a campaign's Commons category (e.g. a
+photo contest) to every upload link. Campaigns are listed in
+[`www/python/src/campaigns.yaml`](www/python/src/campaigns.yaml); add an entry
+there to offer a new one. Users can also type any extra Commons category.
 
 ---
 

@@ -53,7 +53,7 @@
     integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx" crossorigin="anonymous">
     </script>
 
-  <title>iNat2Wiki</title>
+  <title>{% if title %}{{ title }} · {% endif %}iNat2Wiki</title>
 </head>
 
 <body class="d-flex flex-column min-vh-100" style="background-color: var(--lightest-green);">
@@ -73,7 +73,13 @@
           <a class="nav-link" href="/">{{ _('Home') }}</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/parse">{{ _('Parse observation') }}</a>
+          <a class="nav-link" href="{{ url_for('parse_obs_base') }}">{{ _('Parse observation') }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ uploaded_gallery_url }}" target="_blank" rel="noopener">{{ _('Uploaded images') }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('about') }}">{{ _('About') }}</a>
         </li>
       </ul>
 
