@@ -1,5 +1,7 @@
 {% extends "layout.html" %}
 {% block main %}
-<h1>File Not Found (404)</h1>
-<p><a href="{{ url_for('index') }}">Back</a></p>
+<h1>{{ _('Not found (404)') }}</h1>
+{% if message %}<p>{{ message }}</p>{% endif %}
+<p><a href="{{ url_for('parse_obs_base') }}">{{ _('Try another observation') }}</a> ·
+  <a href="{{ url_for('index') }}">{{ _('Home') }}</a></p>
 {% endblock %}

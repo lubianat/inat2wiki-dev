@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block main %}
+<h2>{{ title }}</h2>
+<p>{{ _('iNat2Wiki helps you bring freely licensed iNaturalist photos to Wikimedia Commons.') }}</p>
+<p>{{ _('Paste an observation id or link on the') }}
+  <a href="{{ url_for('parse_obs_base') }}">{{ _('Parse observation') }}</a> {{ _('page, and the tool prepares a prefilled Commons upload form for every photo with a CC0, CC BY or CC BY-SA license.') }}</p>
+<p>{{ _('Coordinates are only added when the observation location is public on iNaturalist.') }}</p>
+<p>{{ _('Documentation:') }} <a href="https://commons.wikimedia.org/wiki/Commons:INat2Wiki">Commons:INat2Wiki</a></p>
+<p><a href="{{ uploaded_gallery_url }}" target="_blank" rel="noopener">{{ _('See all images uploaded with iNat2Wiki') }}</a></p>
+{% endblock %}

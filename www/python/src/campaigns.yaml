@@ -1,0 +1,16 @@
+# Campaigns offered on the "Parse observation" page.
+#
+# Choosing a campaign adds its Commons category to every upload link, so photos
+# land directly in the campaign's category. To add a campaign, append an entry:
+#
+#   my-campaign-id:            # short id, used in the URL (?campaign=my-campaign-id)
+#     name: Human-readable name
+#     category: Commons category name, without the "Category:" prefix
+#     url: https://commons.wikimedia.org/wiki/...   # optional, campaign page
+#     active: true             # optional, set to false to hide finished campaigns
+
+wikiconcurso-inaturalist-2026:
+  name: WikiConcurso iNaturalist 2026
+  category: Wikiconcurso iNaturalist 2026
+  url: https://commons.wikimedia.org/wiki/Category:Wikiconcurso_iNaturalist_2026
+  active: true

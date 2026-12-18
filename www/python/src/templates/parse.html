@@ -1,32 +1,81 @@
 {% extends "layout.html" %}
 
-{% block title %}
-{{ _('User observations') }}
-{% endblock %}
+{% macro campaign_fields() %}
+<details class="mt-2" {% if campaign_id or custom_category %}open{% endif %}>
+  <summary>{{ _('Add to a campaign or category (optional)') }}</summary>
+  <div class="form-row mt-2">
+    {% if campaigns %}
+    <div class="col-md-6 mb-2">
+      <label for="campaign" class="small mb-0">{{ _('Campaign') }}</label>
+      <select id="campaign" name="campaign" class="form-control form-control-sm">
+        <option value="">{{ _('None') }}</option>
+        {% for key, campaign in campaigns.items() %}
+        <option value="{{ key }}" {% if key == campaign_id %}selected{% endif %}>{{ campaign.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-6 mb-2">
+      <label for="category" class="small mb-0">{{ _('Extra Commons category') }}</label>
+      <input id="category" name="category" class="form-control form-control-sm" value="{{ custom_category or '' }}"
+        placeholder="{{ _('e.g. Flora of São Paulo') }}">
+    </div>
+  </div>
+</details>
+{% endmacro %}
 
 {% block main %}
 
 {% if not observation_data %}
-<h4>{{ _('Enter the observation id') }}:</h4>
-<form method="POST">
-  <input name="obs_id">
-  <input type="submit" value="{{ _('Submit') }}">
+<h4>{{ _('Enter the observation id or link') }}:</h4>
+<form method="POST" action="{{ url_for('parse_obs_base') }}">
+  <div class="input-group">
+    <input name="obs_id" class="form-control" required autofocus
+      placeholder="{{ _('e.g. 144917694 or https://www.inaturalist.org/observations/144917694') }}"
+      aria-label="{{ _('Observation id or link') }}">
+    <div class="input-group-append">
+      <input type="submit" class="btn btn-primary" value="{{ _('Submit') }}">
+    </div>
+  </div>
+  {{ campaign_fields() }}
 </form>
-<a href="/parse/144917694">{{ _('See an example') }}</a>
+<p class="mt-2"><a href="{{ url_for('parse_obs', observation_id=144917694) }}">{{ _('See an example') }}</a></p>
 {% endif %}
 
 {% if observation_data %}
 <div class="col-md container">
-  <h3>{{ _('Observation') }} {{observation_data.id}} ({{observation_data.taxon.name}})</h3>
+  <h3>{{ _('Observation') }} {{ observation_data.id }}
+    ({{ (observation_data.taxon or {}).name or _('unidentified') }})</h3>
   <ul>
     <li>{{ _('Wikidata page') }}:
-      <a href="https://www.wikidata.org/entity/{{qid}}" target="_blank">{{qid}}</a>
+      {% if qid %}
+      <a href="https://www.wikidata.org/entity/{{ qid }}" target="_blank" rel="noopener">{{ qid }}</a>
+      {% else %}
+      {{ _('not found') }}
+      {% endif %}
     </li>
     <li>{{ _('Observation on iNaturalist') }}:
-      <a href="https://inaturalist.org/observations/{{observation_data.id}}" target="_blank">{{observation_data.id}}</a>
+      <a href="https://www.inaturalist.org/observations/{{ observation_data.id }}" target="_blank" rel="noopener">{{
+        observation_data.id }}</a>
     </li>
+    {% if observation_data.obscured or observation_data.geoprivacy in ['obscured', 'private'] %}
+    <li class="text-muted">{{ _('The location of this observation is obscured or private, so no coordinates will be added to Commons.') }}</li>
+    {% endif %}
+    {% if extra_categories %}
+    <li>{{ _('Extra categories') }}:
+      {% for c in extra_categories %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+    </li>
+    {% endif %}
   </ul>
 
+  <form method="GET" class="mb-3">
+    {{ campaign_fields() }}
+    <button type="submit" class="btn btn-sm btn-outline-secondary mt-1">{{ _('Update upload links') }}</button>
+  </form>
+
+  {% if not photos %}
+  <p>{{ _('This observation has no photos.') }}</p>
+  {% else %}
   <table class="table table-striped">
     <thead>
       <tr>
@@ -36,13 +85,13 @@
       </tr>
     </thead>
     <tbody>
-      {% for photo_data in observation_data.photos %}
+      {% for photo_data in photos %}
       <tr>
-        <td><img src="{{photo_data.url}}" width="300"></td>
-        <td>{{ _('License') }}: {{photo_data.license_code}}</td>
+        <td><img src="{{ photo_data.url }}" width="300" loading="lazy" alt="{{ _('Photo') }} {{ photo_data.id }}"></td>
+        <td>{{ _('License') }}: {{ photo_data.license_code or _('all rights reserved') }}</td>
         <td>
-          {% if photo_data.license_code in ['cc-by', 'cc-by-sa', 'cc0'] %}
-          <a href="{{photo_data.upload_url}}" target="blank" class="btn btn-outline-primary" role="button">
+          {% if photo_data.upload_url %}
+          <a href="{{ photo_data.upload_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary" role="button">
             {{ _('Upload to Commons') }}
           </a>
           {% else %}
@@ -53,6 +102,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% endif %}
 </div>
 {% endif %}
 
