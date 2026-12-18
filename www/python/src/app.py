@@ -25,6 +25,7 @@ from commons import (
     extract_observation_id,
     get_commons_url,
     location_is_public,
+    normalize_campaigns,
     original_photo_url,
     request_observation_data,
 )
@@ -69,17 +70,7 @@ def load_campaigns(path=CAMPAIGNS_FILE):
     if not isinstance(data, dict):
         logger.error("Campaigns file %s must contain a mapping", path)
         return {}
-    campaigns = {}
-    for key, campaign in data.items():
-        if not isinstance(campaign, dict) or not campaign.get("category"):
-            continue
-        if campaign.get("active", True):
-            campaigns[str(key)] = {
-                "name": campaign.get("name") or str(key),
-                "category": clean_category(campaign["category"]),
-                "url": campaign.get("url"),
-            }
-    return campaigns
+    return normalize_campaigns(data)
 
 
 # Define the locale selector function

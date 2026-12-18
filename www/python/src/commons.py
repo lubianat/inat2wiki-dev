@@ -118,6 +118,10 @@ def escape_wikitext(text):
     return _WIKITEXT_SPECIAL_RE.sub(lambda m: _WIKITEXT_ESCAPES[m.group(0)], text)
 
 
+def _str(value):
+    return "" if value is None else str(value)
+
+
 def _user_name(user):
     return user.get("name") or user.get("login_exact") or user.get("login") or ""
 
@@ -175,15 +179,15 @@ def build_upload_wikitext(observation, photo, extra_categories=()):
         {{{{Information
         |description={description}
         |date={date}
-        |source=https://www.inaturalist.org/photos/{photo.get("id")}
-        |author=[https://www.inaturalist.org/users/{user.get("id")} {escape_wikitext(_user_name(user))}]
+        |source=https://www.inaturalist.org/photos/{_str(photo.get("id"))}
+        |author=[https://www.inaturalist.org/users/{_str(user.get("id"))} {escape_wikitext(_user_name(user))}]
         |permission=
         |other versions=
         }}}}""")
     return (
         information
         + location
-        + f"\n\n{{{{iNaturalist|{observation.get('id')}}}}}\n\n{{{{INaturalistreview}}}}\n"
+        + f"\n\n{{{{iNaturalist|{_str(observation.get('id'))}}}}}\n\n{{{{INaturalistreview}}}}\n"
         + category_links
     )
 
@@ -191,19 +195,19 @@ def build_upload_wikitext(observation, photo, extra_categories=()):
 def build_upload_title(observation, photo):
     taxon_name = (observation.get("taxon") or {}).get("name") or "Unidentified"
     user_name = _user_name(observation.get("user") or {})
-    parts = [taxon_name, user_name, str(photo.get("id"))]
+    parts = [taxon_name, user_name, _str(photo.get("id"))]
     title = " - ".join(p for p in parts if p)
     # Characters that are not allowed in Commons file names.
     title = re.sub(r"[#<>\[\]|{}:/\\]", "-", title)
     return f"{title}.{photo_extension(photo.get('url'))}"
 
 
-def get_commons_url(observation, photo, extra_categories=()):
-    """Return a prefilled Special:Upload URL, or ``None`` if the license is not free."""
+def get_upload_params(observation, photo, extra_categories=()):
+    """The Special:Upload parameters for a photo, or ``None`` if its license is not free."""
     license_code = SUPPORTED_LICENSES.get(photo.get("license_code"))
     if not license_code:
         return None
-    params = {
+    return {
         "wpUploadDescription": build_upload_wikitext(
             observation, photo, extra_categories
         ),
@@ -212,8 +216,32 @@ def get_commons_url(observation, photo, extra_categories=()):
         "wpSourceType": "url",
         "wpUploadFileURL": original_photo_url(photo.get("url")),
     }
+
+
+def get_commons_url(observation, photo, extra_categories=()):
+    """Return a prefilled Special:Upload URL, or ``None`` if the license is not free."""
+    params = get_upload_params(observation, photo, extra_categories)
+    if params is None:
+        return None
     return (
         COMMONS_UPLOAD_PAGE
         + "?"
         + urllib.parse.urlencode(params, quote_via=urllib.parse.quote)
     )
+
+
+def normalize_campaigns(data):
+    """Turn the parsed campaigns.yaml into the active campaigns, keyed by id."""
+    if not isinstance(data, dict):
+        return {}
+    campaigns = {}
+    for key, campaign in data.items():
+        if not isinstance(campaign, dict) or not campaign.get("category"):
+            continue
+        if campaign.get("active", True):
+            campaigns[str(key)] = {
+                "name": campaign.get("name") or str(key),
+                "category": clean_category(campaign["category"]),
+                "url": campaign.get("url"),
+            }
+    return campaigns

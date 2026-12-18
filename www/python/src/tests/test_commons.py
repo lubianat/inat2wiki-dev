@@ -244,3 +244,14 @@ def test_user_supplied_text_cannot_break_wikitext():
     information = text[: text.index("\n}}")].splitlines()
     assert information[0] == "{{Information"
     assert all(line.startswith("|") for line in information[1:])
+
+
+def test_parity_fixture_is_up_to_date():
+    """The JS port is tested against this fixture; regenerate it when commons.py changes."""
+    from make_parity_fixture import FIXTURE, build
+
+    with open(FIXTURE, encoding="utf-8") as f:
+        assert json.load(f) == json.loads(json.dumps(build())), (
+            "Run: python www/python/src/tests/make_parity_fixture.py "
+            "(and update svelte-inat2commons/src/lib/commons.js to match)"
+        )
