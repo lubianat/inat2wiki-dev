@@ -1,0 +1,597 @@
+{
+  "upload": [
+    {
+      "name": "open location, cc0, query string in photo url",
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "open",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "login": "user",
+          "name": "Jane Doe"
+        }
+      },
+      "photo": {
+        "id": 9,
+        "license_code": "cc0",
+        "url": "https://x/photos/9/square.jpeg?123"
+      },
+      "extra_categories": [],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Tabebuia rosea, São Paulo, 2024-05-01 (iNaturalist).\n|date=2024-05-01\n|source=https://www.inaturalist.org/photos/9\n|author=[https://www.inaturalist.org/users/2 Jane Doe]\n|permission=\n|other versions=\n}}\n{{Location|-23.5|-46.6|source:iNaturalist}}\n\n{{iNaturalist|1}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]\n[[Category:Tabebuia rosea]]",
+        "wpLicense": "Cc-zero",
+        "wpDestFile": "Tabebuia rosea - Jane Doe - 9.jpeg",
+        "wpSourceType": "url",
+        "wpUploadFileURL": "https://x/photos/9/original.jpeg?123"
+      }
+    },
+    {
+      "name": "obscured fixture",
+      "observation": {
+        "id": 279666022,
+        "obscured": true,
+        "geoprivacy": "obscured",
+        "taxon_geoprivacy": null,
+        "geojson": {
+          "type": "Point",
+          "coordinates": [
+            174.7,
+            -41.3
+          ]
+        },
+        "place_guess": "Wellington, NZ",
+        "observed_on": null,
+        "taxon": {
+          "id": 12345,
+          "min_species_taxon_id": 12345,
+          "name": "Hebe speciosa"
+        },
+        "user": {
+          "id": 5678,
+          "login": "someuser",
+          "login_exact": "SomeUser",
+          "name": null
+        },
+        "photos": [
+          {
+            "id": 1111,
+            "license_code": "cc-by",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/square.jpg"
+          },
+          {
+            "id": 2222,
+            "license_code": "cc-by-nc",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2222/square.png"
+          }
+        ]
+      },
+      "photo": {
+        "id": 1111,
+        "license_code": "cc-by",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/square.jpg"
+      },
+      "extra_categories": [
+        "Wikiconcurso iNaturalist 2026"
+      ],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Hebe speciosa, Wellington, NZ (iNaturalist).\n|date=\n|source=https://www.inaturalist.org/photos/1111\n|author=[https://www.inaturalist.org/users/5678 SomeUser]\n|permission=\n|other versions=\n}}\n\n{{iNaturalist|279666022}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]\n[[Category:Hebe speciosa]]\n[[Category:Wikiconcurso iNaturalist 2026]]",
+        "wpLicense": "cc-by-4.0",
+        "wpDestFile": "Hebe speciosa - SomeUser - 1111.jpeg",
+        "wpSourceType": "url",
+        "wpUploadFileURL": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/original.jpg"
+      }
+    },
+    {
+      "name": "unsupported license",
+      "observation": {
+        "id": 279666022,
+        "obscured": true,
+        "geoprivacy": "obscured",
+        "taxon_geoprivacy": null,
+        "geojson": {
+          "type": "Point",
+          "coordinates": [
+            174.7,
+            -41.3
+          ]
+        },
+        "place_guess": "Wellington, NZ",
+        "observed_on": null,
+        "taxon": {
+          "id": 12345,
+          "min_species_taxon_id": 12345,
+          "name": "Hebe speciosa"
+        },
+        "user": {
+          "id": 5678,
+          "login": "someuser",
+          "login_exact": "SomeUser",
+          "name": null
+        },
+        "photos": [
+          {
+            "id": 1111,
+            "license_code": "cc-by",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/square.jpg"
+          },
+          {
+            "id": 2222,
+            "license_code": "cc-by-nc",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2222/square.png"
+          }
+        ]
+      },
+      "photo": {
+        "id": 2222,
+        "license_code": "cc-by-nc",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2222/square.png"
+      },
+      "extra_categories": [],
+      "expected": null
+    },
+    {
+      "name": "minimal observation",
+      "observation": {
+        "id": 5
+      },
+      "photo": {
+        "id": 6,
+        "license_code": "cc-by-sa"
+      },
+      "extra_categories": [],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Unidentified organism (iNaturalist).\n|date=\n|source=https://www.inaturalist.org/photos/6\n|author=[https://www.inaturalist.org/users/ ]\n|permission=\n|other versions=\n}}\n\n{{iNaturalist|5}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]",
+        "wpLicense": "cc-by-sa-4.0",
+        "wpDestFile": "Unidentified - 6.jpeg",
+        "wpSourceType": "url",
+        "wpUploadFileURL": ""
+      }
+    },
+    {
+      "name": "taxon geoprivacy hides location, png",
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "obscured",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "login": "user",
+          "name": "Jane Doe"
+        }
+      },
+      "photo": {
+        "id": 9,
+        "license_code": "cc-by",
+        "url": "https://x/photos/9/medium.PNG"
+      },
+      "extra_categories": [],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Tabebuia rosea, São Paulo, 2024-05-01 (iNaturalist).\n|date=2024-05-01\n|source=https://www.inaturalist.org/photos/9\n|author=[https://www.inaturalist.org/users/2 Jane Doe]\n|permission=\n|other versions=\n}}\n\n{{iNaturalist|1}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]\n[[Category:Tabebuia rosea]]",
+        "wpLicense": "cc-by-4.0",
+        "wpDestFile": "Tabebuia rosea - Jane Doe - 9.png",
+        "wpSourceType": "url",
+        "wpUploadFileURL": "https://x/photos/9/original.PNG"
+      }
+    },
+    {
+      "name": "wiki markup in user-supplied text",
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "open",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "A | B }}[[Category:Spam]]\n{{Delete}} <b>",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "name": "Ann | x]]"
+        }
+      },
+      "photo": {
+        "id": 9,
+        "license_code": "cc-by",
+        "url": "https://x/photos/9/square.jpg"
+      },
+      "extra_categories": [
+        "[[Category:WikiConcurso_2026]]",
+        "Tabebuia rosea",
+        "  ",
+        ":Category:Foo|sort",
+        "Bad]]{{x}}"
+      ],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Tabebuia rosea, A {{!}} B &#125;&#125;&#91;&#91;Category:Spam&#93;&#93; &#123;&#123;Delete&#125;&#125; &lt;b&gt;, 2024-05-01 (iNaturalist).\n|date=2024-05-01\n|source=https://www.inaturalist.org/photos/9\n|author=[https://www.inaturalist.org/users/2 Ann {{!}} x&#93;&#93;]\n|permission=\n|other versions=\n}}\n{{Location|-23.5|-46.6|source:iNaturalist}}\n\n{{iNaturalist|1}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]\n[[Category:Tabebuia rosea]]\n[[Category:WikiConcurso 2026]]\n[[Category:Foo]]\n[[Category:Badx]]",
+        "wpLicense": "cc-by-4.0",
+        "wpDestFile": "Tabebuia rosea - Ann - x-- - 9.jpeg",
+        "wpSourceType": "url",
+        "wpUploadFileURL": "https://x/photos/9/original.jpg"
+      }
+    },
+    {
+      "name": "forbidden file name characters, user without name",
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "open",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": null,
+        "user": {
+          "id": 3,
+          "name": "",
+          "login_exact": "A/B [x]#1"
+        }
+      },
+      "photo": {
+        "id": 10,
+        "license_code": "cc-by",
+        "url": null
+      },
+      "extra_categories": [],
+      "expected": {
+        "wpUploadDescription": "{{Information\n|description=Unidentified organism, São Paulo, 2024-05-01 (iNaturalist).\n|date=2024-05-01\n|source=https://www.inaturalist.org/photos/10\n|author=[https://www.inaturalist.org/users/3 A/B &#91;x&#93;#1]\n|permission=\n|other versions=\n}}\n{{Location|-23.5|-46.6|source:iNaturalist}}\n\n{{iNaturalist|1}}\n\n{{INaturalistreview}}\n[[Category:Media uploaded with inat2wiki]]",
+        "wpLicense": "cc-by-4.0",
+        "wpDestFile": "Unidentified - A-B -x--1 - 10.jpeg",
+        "wpSourceType": "url",
+        "wpUploadFileURL": ""
+      }
+    }
+  ],
+  "location_is_public": [
+    {
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "open",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "login": "user",
+          "name": "Jane Doe"
+        }
+      },
+      "expected": true
+    },
+    {
+      "observation": {
+        "id": 279666022,
+        "obscured": true,
+        "geoprivacy": "obscured",
+        "taxon_geoprivacy": null,
+        "geojson": {
+          "type": "Point",
+          "coordinates": [
+            174.7,
+            -41.3
+          ]
+        },
+        "place_guess": "Wellington, NZ",
+        "observed_on": null,
+        "taxon": {
+          "id": 12345,
+          "min_species_taxon_id": 12345,
+          "name": "Hebe speciosa"
+        },
+        "user": {
+          "id": 5678,
+          "login": "someuser",
+          "login_exact": "SomeUser",
+          "name": null
+        },
+        "photos": [
+          {
+            "id": 1111,
+            "license_code": "cc-by",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1111/square.jpg"
+          },
+          {
+            "id": 2222,
+            "license_code": "cc-by-nc",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2222/square.png"
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": "private",
+        "taxon_geoprivacy": "open",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "login": "user",
+          "name": "Jane Doe"
+        }
+      },
+      "expected": false
+    },
+    {
+      "observation": {
+        "id": 1,
+        "obscured": false,
+        "geoprivacy": null,
+        "taxon_geoprivacy": "obscured",
+        "geojson": {
+          "coordinates": [
+            -46.6,
+            -23.5
+          ]
+        },
+        "place_guess": "São Paulo",
+        "observed_on": "2024-05-01",
+        "taxon": {
+          "name": "Tabebuia rosea"
+        },
+        "user": {
+          "id": 2,
+          "login": "user",
+          "name": "Jane Doe"
+        }
+      },
+      "expected": false
+    },
+    {
+      "observation": {},
+      "expected": true
+    }
+  ],
+  "strings": {
+    "extract_observation_id": [
+      {
+        "input": "123",
+        "expected": "123"
+      },
+      {
+        "input": " #123 ",
+        "expected": "123"
+      },
+      {
+        "input": "https://www.inaturalist.org/observations/123",
+        "expected": "123"
+      },
+      {
+        "input": "https://www.inaturalist.org/observations/123?foo=bar",
+        "expected": "123"
+      },
+      {
+        "input": "https://inaturalist.nz/observations/123/",
+        "expected": "123"
+      },
+      {
+        "input": "inaturalist.ca/observations/123#activity",
+        "expected": "123"
+      },
+      {
+        "input": "https://www.inaturalist.org/observations/12345678-1234-4abc-9def-0123456789ab",
+        "expected": null
+      },
+      {
+        "input": "https://www.inaturalist.org/photos/123",
+        "expected": null
+      },
+      {
+        "input": "abc",
+        "expected": null
+      },
+      {
+        "input": "",
+        "expected": null
+      }
+    ],
+    "clean_category": [
+      {
+        "input": "Category:Foo bar",
+        "expected": "Foo bar"
+      },
+      {
+        "input": "[[Categoria:Foo_bar]]",
+        "expected": "Foo bar"
+      },
+      {
+        "input": "[[:Category:Foo|sort]]",
+        "expected": "Foo"
+      },
+      {
+        "input": ":CATEGORÍA: Foo",
+        "expected": "Foo"
+      },
+      {
+        "input": "]]Foo[[",
+        "expected": "Foo"
+      },
+      {
+        "input": "  Foo  ",
+        "expected": "Foo"
+      },
+      {
+        "input": "A{b}c<d>#e",
+        "expected": "Abcde"
+      },
+      {
+        "input": "",
+        "expected": ""
+      }
+    ],
+    "escape_wikitext": [
+      {
+        "input": "plain",
+        "expected": "plain"
+      },
+      {
+        "input": "a | b",
+        "expected": "a {{!}} b"
+      },
+      {
+        "input": "[[x]] {{y}} <z>",
+        "expected": "&#91;&#91;x&#93;&#93; &#123;&#123;y&#125;&#125; &lt;z&gt;"
+      },
+      {
+        "input": "  many\n\twhite   space ",
+        "expected": "many white space"
+      },
+      {
+        "input": "",
+        "expected": ""
+      }
+    ],
+    "photo_extension": [
+      {
+        "input": "https://x/photos/1/square.jpg",
+        "expected": "jpeg"
+      },
+      {
+        "input": "https://x/photos/1/square.JPG?1",
+        "expected": "jpeg"
+      },
+      {
+        "input": "https://x/photos/1/square.png",
+        "expected": "png"
+      },
+      {
+        "input": "https://x/photos/1/square",
+        "expected": "jpeg"
+      },
+      {
+        "input": "",
+        "expected": "jpeg"
+      }
+    ],
+    "original_photo_url": [
+      {
+        "input": "https://x/photos/1/square.jpg",
+        "expected": "https://x/photos/1/original.jpg"
+      },
+      {
+        "input": "https://x/photos/1/medium.jpeg?123",
+        "expected": "https://x/photos/1/original.jpeg?123"
+      },
+      {
+        "input": "https://x/photos/1/large",
+        "expected": "https://x/photos/1/original"
+      },
+      {
+        "input": "https://x/square/photos/1/thumb.png",
+        "expected": "https://x/square/photos/1/original.png"
+      },
+      {
+        "input": "",
+        "expected": ""
+      }
+    ]
+  },
+  "campaigns": [
+    {
+      "input": {
+        "a": {
+          "name": "A",
+          "category": "[[Category:Cat_A]]"
+        },
+        "b": {
+          "name": "B",
+          "category": "Cat B",
+          "active": false
+        },
+        "c": {
+          "name": "no category"
+        },
+        "d": {
+          "category": "Only category",
+          "url": "https://example.org"
+        },
+        "e": {
+          "category": "Null active",
+          "active": null
+        }
+      },
+      "expected": {
+        "a": {
+          "name": "A",
+          "category": "Cat A",
+          "url": null
+        },
+        "d": {
+          "name": "d",
+          "category": "Only category",
+          "url": "https://example.org"
+        }
+      }
+    },
+    {
+      "input": [
+        "not",
+        "a",
+        "mapping"
+      ],
+      "expected": {}
+    },
+    {
+      "input": null,
+      "expected": {}
+    }
+  ]
+}

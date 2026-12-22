@@ -1,0 +1,69 @@
+name: Svelte PR preview
+
+# Publishes each pull request to /<repo>/pr-preview/pr-<N>/ on GitHub Pages,
+# comments the link on the PR, and removes the preview when the PR is closed.
+# Pull requests from forks get no preview: their token cannot push to gh-pages.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    paths:
+      - "svelte-inat2commons/**"
+      - "www/python/src/campaigns.yaml"
+      - "www/python/src/tests/fixtures/commons_parity.json"
+      - ".github/workflows/preview-svelte.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run at a time per site/preview, never cancelled half-way. The main deploy
+# and previews may still race on gh-pages; the deploy action retries rejected pushes.
+concurrency:
+  group: pages-preview-${{ github.event.number }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: github.event.action != 'closed'
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: svelte-inat2commons/package-lock.json
+      - run: npm ci
+        if: github.event.action != 'closed'
+        working-directory: svelte-inat2commons
+      - name: Build
+        if: github.event.action != 'closed'
+        run: npm run build
+        working-directory: svelte-inat2commons
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+          MAIN_BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Deploy or remove the preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: svelte-inat2commons/dist
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
+      # Pages only uses the site's root 404.html, which sends deep links such as
+      # pr-preview/pr-N/parse/123 into the right app. The main deploy writes it,
+      # but previews must work before main has ever been deployed, so make sure
+      # it is there. It is the same file the main build produces (MAIN_BASE_PATH).
+      - name: Stage the root 404.html
+        if: github.event.action != 'closed'
+        run: mkdir -p root-404 && cp svelte-inat2commons/dist/404.html svelte-inat2commons/dist/.nojekyll root-404/
+      - name: Publish the root 404.html
+        if: github.event.action != 'closed'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: root-404
+          branch: gh-pages
+          clean: false
+          commit-message: Update root 404.html for deep links

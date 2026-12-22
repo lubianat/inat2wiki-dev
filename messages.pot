@@ -1,64 +1,154 @@
 # Translations template for PROJECT.
-# Copyright (C) 2025 ORGANIZATION
+# Copyright (C) 2026 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-05-03 22:41-0300\n"
+"POT-Creation-Date: 2026-12-18 10:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.10.3\n"
+"Generated-By: Babel 2.17.0\n"
 
-#: www/python/src/app.py:63
+#: www/python/src/app.py:122
 msgid "Welcome to iNat2Wiki!"
 msgstr ""
 
-#: www/python/src/app.py:69
+#: www/python/src/app.py:128
 msgid "About iNat2Wiki"
 msgstr ""
 
-#: www/python/src/app.py:79 www/python/src/templates/index.html:13
+#: www/python/src/app.py:150
+#, python-format
+msgid "Could not find an observation id in “%(text)s”."
+msgstr ""
+
+#: www/python/src/app.py:152
+msgid "Please enter an observation id or URL."
+msgstr ""
+
+#: www/python/src/app.py:154 www/python/src/templates/about.html:6
+#: www/python/src/templates/index.html:10
 #: www/python/src/templates/layout.html:76
 msgid "Parse observation"
 msgstr ""
 
-#: www/python/src/app.py:92 www/python/src/templates/parse.html:49
-msgid "License not supported"
+#: www/python/src/app.py:181
+#, python-format
+msgid "Observation %(id)s was not found on iNaturalist."
 msgstr ""
 
-#: www/python/src/app.py:93
+#: www/python/src/app.py:185
+msgid "Could not reach iNaturalist. Please try again in a moment."
+msgstr ""
+
+#: www/python/src/app.py:213
 msgid "Observation Details"
 msgstr ""
 
-#: www/python/src/app.py:101
+#: www/python/src/app.py:223
 msgid "Page not found"
 msgstr ""
 
-#: www/python/src/app.py:107
+#: www/python/src/app.py:230
 msgid "An internal error occurred"
 msgstr ""
 
-#: www/python/src/templates/index.html:4
-msgid "iNat2Wiki"
+#: www/python/src/templates/404.html:3
+msgid "Not found (404)"
 msgstr ""
 
-#: www/python/src/templates/index.html:8
+#: www/python/src/templates/404.html:5
+msgid "Try another observation"
+msgstr ""
+
+#: www/python/src/templates/404.html:6 www/python/src/templates/500.html:8
+#: www/python/src/templates/layout.html:73
+msgid "Home"
+msgstr ""
+
+#: www/python/src/templates/500.html:3
+msgid "Something went wrong"
+msgstr ""
+
+#: www/python/src/templates/500.html:4
+msgid "An unexpected error has occurred."
+msgstr ""
+
+#: www/python/src/templates/500.html:5
+msgid "If this keeps happening, please"
+msgstr ""
+
+#: www/python/src/templates/500.html:6
+msgid "report it on GitHub"
+msgstr ""
+
+#: www/python/src/templates/500.html:7
+msgid "including the observation you tried."
+msgstr ""
+
+#: www/python/src/templates/about.html:4
+msgid ""
+"iNat2Wiki helps you bring freely licensed iNaturalist photos to Wikimedia"
+" Commons."
+msgstr ""
+
+#: www/python/src/templates/about.html:5
+msgid "Paste an observation id or link on the"
+msgstr ""
+
+#: www/python/src/templates/about.html:6
+msgid ""
+"page, and the tool prepares a prefilled Commons upload form for every "
+"photo with a CC0, CC BY or CC BY-SA license."
+msgstr ""
+
+#: www/python/src/templates/about.html:7
+msgid ""
+"Coordinates are only added when the observation location is public on "
+"iNaturalist."
+msgstr ""
+
+#: www/python/src/templates/about.html:8
+msgid "Documentation:"
+msgstr ""
+
+#: www/python/src/templates/about.html:9
+msgid "See all images uploaded with iNat2Wiki"
+msgstr ""
+
+#: www/python/src/templates/index.html:5
 msgid "iNat2Wiki is an interface between iNaturalist and Wikimedia projects."
 msgstr ""
 
-#: www/python/src/templates/index.html:11
+#: www/python/src/templates/index.html:8
 msgid ""
 "This is a slow rewrite of the original tool, with a single goal of adding"
 " pictures of particular observations\n"
-"  to commons via"
+"    to commons via"
+msgstr ""
+
+#: www/python/src/templates/index.html:14
+msgid "Curious about what others have shared?"
+msgstr ""
+
+#: www/python/src/templates/index.html:15
+msgid "Browse all images uploaded with iNat2Wiki"
+msgstr ""
+
+#: www/python/src/templates/index.html:16
+msgid "or the"
+msgstr ""
+
+#: www/python/src/templates/index.html:16
+msgid "Commons category"
 msgstr ""
 
 #: www/python/src/templates/layout.html:7
@@ -69,78 +159,144 @@ msgstr ""
 msgid "Toggle navigation"
 msgstr ""
 
-#: www/python/src/templates/layout.html:73
-msgid "Home"
+#: www/python/src/templates/layout.html:79
+msgid "Uploaded images"
 msgstr ""
 
-#: www/python/src/templates/layout.html:106
+#: www/python/src/templates/layout.html:82
+msgid "About"
+msgstr ""
+
+#: www/python/src/templates/layout.html:112
 msgid "Code and feedback in the"
 msgstr ""
 
-#: www/python/src/templates/layout.html:107
+#: www/python/src/templates/layout.html:113
 msgid "GitHub repository"
 msgstr ""
 
-#: www/python/src/templates/layout.html:109
+#: www/python/src/templates/layout.html:115
 msgid "Privacy & Cookies"
 msgstr ""
 
-#: www/python/src/templates/layout.html:111
+#: www/python/src/templates/layout.html:117
 msgid "We set one first‑party cookie called"
 msgstr ""
 
-#: www/python/src/templates/layout.html:111
+#: www/python/src/templates/layout.html:117
 msgid ""
 "to remember your language choice. It expires when you close your browser "
 "and is never shared. No tracking, no analytics."
 msgstr ""
 
-#: www/python/src/templates/layout.html:112
+#: www/python/src/templates/layout.html:118
 msgid "Privacy"
 msgstr ""
 
-#: www/python/src/templates/parse.html:4
-msgid "User observations"
+#: www/python/src/templates/parse.html:5
+msgid "Add to a campaign or category (optional)"
 msgstr ""
 
-#: www/python/src/templates/parse.html:10
-msgid "Enter the observation id"
+#: www/python/src/templates/parse.html:9
+msgid "Campaign"
 msgstr ""
 
-#: www/python/src/templates/parse.html:13
-msgid "Submit"
+#: www/python/src/templates/parse.html:11
+msgid "None"
 msgstr ""
 
-#: www/python/src/templates/parse.html:15
-msgid "See an example"
+#: www/python/src/templates/parse.html:19
+msgid "Extra Commons category"
 msgstr ""
 
-#: www/python/src/templates/parse.html:20
-msgid "Observation"
+#: www/python/src/templates/parse.html:21
+msgid "e.g. Flora of São Paulo"
 msgstr ""
 
-#: www/python/src/templates/parse.html:22
-msgid "Wikidata page"
-msgstr ""
-
-#: www/python/src/templates/parse.html:25
-msgid "Observation on iNaturalist"
-msgstr ""
-
-#: www/python/src/templates/parse.html:33
-msgid "Image"
+#: www/python/src/templates/parse.html:30
+msgid "Enter the observation id or link"
 msgstr ""
 
 #: www/python/src/templates/parse.html:34
-#: www/python/src/templates/parse.html:42
-msgid "License"
+msgid "e.g. 144917694 or https://www.inaturalist.org/observations/144917694"
 msgstr ""
 
 #: www/python/src/templates/parse.html:35
+msgid "Observation id or link"
+msgstr ""
+
+#: www/python/src/templates/parse.html:37
+msgid "Submit"
+msgstr ""
+
+#: www/python/src/templates/parse.html:42
+msgid "See an example"
+msgstr ""
+
+#: www/python/src/templates/parse.html:47
+msgid "Observation"
+msgstr ""
+
+#: www/python/src/templates/parse.html:48
+msgid "unidentified"
+msgstr ""
+
+#: www/python/src/templates/parse.html:50
+msgid "Wikidata page"
+msgstr ""
+
+#: www/python/src/templates/parse.html:54
+msgid "not found"
+msgstr ""
+
+#: www/python/src/templates/parse.html:57
+msgid "Observation on iNaturalist"
+msgstr ""
+
+#: www/python/src/templates/parse.html:62
+msgid ""
+"The location of this observation is obscured or private, so no "
+"coordinates will be added to Commons."
+msgstr ""
+
+#: www/python/src/templates/parse.html:65
+msgid "Extra categories"
+msgstr ""
+
+#: www/python/src/templates/parse.html:73
+msgid "Update upload links"
+msgstr ""
+
+#: www/python/src/templates/parse.html:77
+msgid "This observation has no photos."
+msgstr ""
+
+#: www/python/src/templates/parse.html:82
+msgid "Image"
+msgstr ""
+
+#: www/python/src/templates/parse.html:83
+#: www/python/src/templates/parse.html:91
+msgid "License"
+msgstr ""
+
+#: www/python/src/templates/parse.html:84
 msgid "Link to Commons"
 msgstr ""
 
-#: www/python/src/templates/parse.html:46
+#: www/python/src/templates/parse.html:90
+msgid "Photo"
+msgstr ""
+
+#: www/python/src/templates/parse.html:91
+msgid "all rights reserved"
+msgstr ""
+
+#: www/python/src/templates/parse.html:95
 msgid "Upload to Commons"
+msgstr ""
+
+#: www/python/src/templates/parse.html:98
+msgid "License not supported"
 msgstr ""
 

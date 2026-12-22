@@ -1,0 +1,52 @@
+name: Deploy Svelte app to GitHub Pages
+
+# The site is published from the gh-pages branch:
+#   /<repo>/                     main branch (this workflow)
+#   /<repo>/pr-preview/pr-<N>/   pull request previews (preview-svelte.yml)
+# One-time setup: Settings > Pages > Source: "Deploy from a branch", gh-pages, / (root).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "svelte-inat2commons/**"
+      - "www/python/src/campaigns.yaml"
+      - "www/python/src/tests/fixtures/commons_parity.json"
+      - ".github/workflows/deploy-svelte.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run at a time per site/preview, never cancelled half-way. The main deploy
+# and previews may still race on gh-pages; the deploy action retries rejected pushes.
+concurrency:
+  group: pages-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: svelte-inat2commons/package-lock.json
+      - run: npm ci
+        working-directory: svelte-inat2commons
+      - run: npm test
+        working-directory: svelte-inat2commons
+      - name: Build
+        run: npm run build
+        working-directory: svelte-inat2commons
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Publish to gh-pages (keeping PR previews)
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: svelte-inat2commons/dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false
