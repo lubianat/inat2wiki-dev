@@ -52,3 +52,18 @@ jobs:
           preview-branch: gh-pages
           umbrella-dir: pr-preview
           action: auto
+      # Pages only uses the site's root 404.html, which sends deep links such as
+      # pr-preview/pr-N/parse/123 into the right app. The main deploy writes it,
+      # but previews must work before main has ever been deployed, so make sure
+      # it is there. It is the same file the main build produces (MAIN_BASE_PATH).
+      - name: Stage the root 404.html
+        if: github.event.action != 'closed'
+        run: mkdir -p root-404 && cp svelte-inat2commons/dist/404.html svelte-inat2commons/dist/.nojekyll root-404/
+      - name: Publish the root 404.html
+        if: github.event.action != 'closed'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: root-404
+          branch: gh-pages
+          clean: false
+          commit-message: Update root 404.html for deep links
