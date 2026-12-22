@@ -1,5 +1,10 @@
 name: Deploy Svelte app to GitHub Pages
 
+# The site is published from the gh-pages branch:
+#   /<repo>/                     main branch (this workflow)
+#   /<repo>/pr-preview/pr-<N>/   pull request previews (preview-svelte.yml)
+# One-time setup: Settings > Pages > Source: "Deploy from a branch", gh-pages, / (root).
+
 on:
   push:
     branches: [main]
@@ -11,21 +16,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
-# Never cancel a deploy half-way; queue the next one instead.
+# One run at a time per site/preview, never cancelled half-way. The main deploy
+# and previews may still race on gh-pages; the deploy action retries rejected pushes.
 concurrency:
-  group: pages
+  group: pages-main
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: svelte-inat2commons
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,27 +35,18 @@ jobs:
           cache: npm
           cache-dependency-path: svelte-inat2commons/package-lock.json
       - run: npm ci
+        working-directory: svelte-inat2commons
       - run: npm test
-      - id: pages
-        uses: actions/configure-pages@v5
+        working-directory: svelte-inat2commons
       - name: Build
-        # Pages serves the site under /<repo>/ (base_path); the router and the
-        # assets need to know about it.
         run: npm run build
+        working-directory: svelte-inat2commons
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-      - name: Serve deep links (/parse/123) through the app
-        run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Publish to gh-pages (keeping PR previews)
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: svelte-inat2commons/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          folder: svelte-inat2commons/dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false

@@ -43,22 +43,21 @@ npm test
 
 ## Deployment
 
-`.github/workflows/deploy-svelte.yml` builds the app and publishes it to GitHub Pages
-on every push to `main` that touches the app (or from the Actions tab, "Run workflow").
-Pages serves it at `https://<owner>.github.io/<repo>/`, so the build sets `BASE_PATH`
-and the router strips it. Deep links such as `/parse/123` work through a copy of
-`index.html` saved as `404.html`.
+The app is published on GitHub Pages from the `gh-pages` branch:
+
+- `https://<owner>.github.io/<repo>/`: the `main` branch, deployed by
+  `.github/workflows/deploy-svelte.yml` on every push that touches the app (or from
+  the Actions tab, "Run workflow").
+- `https://<owner>.github.io/<repo>/pr-preview/pr-<N>/`: a preview of each pull
+  request, deployed by `.github/workflows/preview-svelte.yml`. A bot comment on the
+  PR links to it, and the preview is removed when the PR is closed. PRs from forks
+  get no preview.
 
 One-time setup: in the repository settings, under **Pages**, set **Source** to
-**GitHub Actions**.
+**Deploy from a branch**, branch **gh-pages**, folder **/ (root)**. The branch is
+created by the first deploy.
 
-To build locally for a sub-path: `BASE_PATH=/inat2wiki-dev/ npm run build`.
-
-## Routes
-
-- `/` – new home page
-- `/parse` and `/parse/:observationId` – parse observation
-- `/userlist` and `/userlist/:username` – legacy user list
-- `/projectlist` and `/projectlist/:projectSlug` – legacy project list
-- `/wikistub/:lang` and `/wikistub/:lang/:qidOrName` – legacy Wikipedia stub
-- `/about` – legacy about page
+Deep links such as `/parse/123` work through `404.html` (generated at build time,
+see `src/lib/deepLinks.js`). It redirects to the right app root, main or preview,
+which then restores the original URL. Builds take the sub-path from `BASE_PATH`.
+For example, `BASE_PATH=/inat2wiki-dev/ npm run build`.
